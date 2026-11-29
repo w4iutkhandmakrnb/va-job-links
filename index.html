@@ -68,6 +68,15 @@
 
 <div class="chips" id="chips"></div>
 
+<h2>CV keyword helper</h2>
+<p class="note">Paste your CV text below. It's checked in your browser only. Nothing is uploaded or saved.</p>
+<textarea id="cvText" rows="4" placeholder="Paste your CV text here" aria-label="CV text" style="width:100%;padding:8px 10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);"></textarea>
+<div class="other" style="margin-top:6px">
+  <button class="btn" id="cvFind" type="button">Find keywords</button>
+  <button class="btn" id="cvClear" type="button" style="background:var(--muted)">Clear</button>
+</div>
+<div id="cvResults" class="chips"></div>
+
 <h2>Top job boards</h2>
 <div id="boards"></div>
 
@@ -226,6 +235,53 @@ otherGo.addEventListener("click", () => {
   if (!site) return;
   const url = site.build ? site.build(currentRole(), freshBox.checked) : site.url;
   window.open(url, "_blank", "noopener,noreferrer");
+});
+
+// CV keyword helper: runs only in this browser tab. Text is not sent or stored.
+const cvText = document.getElementById("cvText");
+const cvResults = document.getElementById("cvResults");
+
+const cvTerms = {
+  roles: ["virtual assistant", "data entry", "administrative assistant", "admin assistant",
+    "executive assistant", "customer support", "customer service", "legal clerk",
+    "transcriptionist", "transcription", "bookkeeper", "bookkeeping", "receptionist",
+    "appointment setter", "social media assistant", "email support", "scheduling"],
+  skills: ["google workspace", "microsoft excel", "excel", "canva", "quickbooks", "zoom",
+    "slack", "trello", "asana", "notion", "hubspot", "salesforce", "wordpress", "shopify",
+    "zapier", "chatgpt", "ai tools", "crm", "typing", "email management", "calendar management",
+    "data labelling", "annotation", "video editing", "graphic design"]
+};
+
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+function findTerms(text, list) {
+  const lower = text.toLowerCase();
+  return list.filter(t => new RegExp(`(^|[^a-z])${escapeRe(t)}([^a-z]|$)`).test(lower));
+}
+
+document.getElementById("cvFind").addEventListener("click", () => {
+  const text = cvText.value;
+  const roles = findTerms(text, cvTerms.roles);
+  const skills = findTerms(text, cvTerms.skills);
+  if (!roles.length && !skills.length) {
+    cvResults.innerHTML = `<span class="note">No matches found. Try adding your job titles and tools.</span>`;
+    return;
+  }
+  const chip = (t, kind) => `<button type="button" data-role="${t}" title="Set as search">${kind}: ${t}</button>`;
+  cvResults.innerHTML = roles.map(t => chip(t, "role")).join("") + skills.map(t => chip(t, "skill")).join("");
+  cvResults.insertAdjacentHTML("beforeend", `<span class="note" style="width:100%">Tap a keyword to use it as your search.</span>`);
+});
+
+cvResults.addEventListener("click", e => {
+  if (e.target.dataset.role) {
+    roleInput.value = e.target.dataset.role;
+    renderAll();
+  }
+});
+
+document.getElementById("cvClear").addEventListener("click", () => {
+  cvText.value = "";
+  cvResults.innerHTML = "";
 });
 
 function renderAll() { renderBoards(); }

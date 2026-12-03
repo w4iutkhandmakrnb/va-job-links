@@ -3,244 +3,179 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Virtual Assistant and Admin Job Search</title>
+<title>VA and Admin Job Search</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <style>
   :root {
-    --bg: #f6f7f9; --card: #ffffff; --text: #1c1f26; --muted: #5b6270;
-    --accent: #2563eb; --line: #dfe3ea;
+    --bg: #ffffff; --text: #202124; --muted: #5f6368;
+    --accent: #1a73e8; --line: #dfe1e5; --soft: #f1f3f4;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #14161b; --card: #1d2028; --text: #eceef3; --muted: #9ba3b4;
-      --accent: #6ea8ff; --line: #2c313c;
+      --bg: #202124; --text: #e8eaed; --muted: #9aa0a6;
+      --accent: #8ab4f8; --line: #3c4043; --soft: #303134;
     }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 1.4rem; margin: 0 0 2px; }
-  .muted { color: var(--muted); margin: 0 0 12px; font-size: 0.9rem; }
-  input[type="text"], select {
-    width: 100%; padding: 9px 12px; font: inherit;
-    border: 1px solid var(--line); border-radius: 8px;
-    background: var(--card); color: var(--text);
+  main { max-width: 640px; margin: 0 auto; padding: 56px 16px 32px; }
+  h1 { text-align: center; font-size: 2rem; font-weight: 500; margin: 0 0 24px; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); border-radius: 24px; padding: 6px 6px 6px 18px;
   }
-  .fresh { display: flex; gap: 6px; align-items: center; margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .chips button {
-    font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px;
-    border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer;
+  .search-box input {
+    flex: 1; border: 0; outline: 0; font: inherit; background: transparent; color: var(--text); padding: 8px 0;
   }
-  .chips button:hover { border-color: var(--accent); }
-  h2 { font-size: 0.95rem; margin: 14px 0 6px; }
-  .board {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-    padding: 8px 12px; margin-bottom: 6px;
-  }
-  .board strong { display: block; }
-  .board small { color: var(--muted); font-size: 0.85rem; }
   .btn {
-    white-space: nowrap; text-decoration: none; background: var(--accent); border: 0;
-    color: #fff; padding: 7px 14px; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer;
+    border: 0; border-radius: 18px; background: var(--accent); color: #fff;
+    padding: 9px 18px; font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap;
   }
-  .other { display: flex; gap: 8px; align-items: center; }
-  .other select { flex: 1 1 auto; }
-  .note { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
-  footer { margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+  .btn.ghost { background: var(--soft); color: var(--text); }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 14px; font-size: 0.9rem; color: var(--muted); }
+  .row label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .upload { color: var(--accent); cursor: pointer; }
+  .upload input { display: none; }
+  details { margin-top: 12px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+  details textarea {
+    width: 100%; margin-top: 8px; padding: 10px; font: inherit; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--bg); color: var(--text);
+  }
+  .status { text-align: center; color: var(--muted); font-size: 0.9rem; min-height: 1.4em; margin: 8px 0 0; }
+  h2 { font-size: 1rem; font-weight: 500; color: var(--muted); margin: 32px 0 8px; }
+  .result { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .result:last-child { border-bottom: 0; }
+  .result a { color: var(--accent); text-decoration: none; font-size: 1.05rem; }
+  .result a:hover { text-decoration: underline; }
+  .result small { display: block; color: var(--muted); }
+  select {
+    width: 100%; padding: 10px 12px; font: inherit; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--bg); color: var(--text);
+  }
+  .more { display: flex; gap: 8px; }
+  .more select { flex: 1; }
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 0.8rem; }
 </style>
 </head>
 <body>
 <main>
 
-<h1>Find VA and admin jobs</h1>
-<p class="muted">Type a job title, then open a board. Each link goes to that site's own search.</p>
+<h1>VA and admin jobs</h1>
 
-<input type="text" id="role" value="virtual assistant" autocomplete="off" aria-label="Job title">
+<form class="search-box" id="searchForm">
+  <input type="text" id="role" value="virtual assistant" autocomplete="off" aria-label="Job title" placeholder="Job title">
+  <button class="btn" type="submit">Search</button>
+</form>
 
-<label class="fresh">
-  <input type="checkbox" id="fresh" checked>
-  Posted today only (where the site supports it)
-</label>
-
-<div class="chips" id="chips"></div>
-
-<h2>CV keyword helper</h2>
-<p class="note">Paste your CV text below. It's checked in your browser only. Nothing is uploaded or saved.</p>
-<textarea id="cvText" rows="4" placeholder="Paste your CV text here" aria-label="CV text" style="width:100%;padding:8px 10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);"></textarea>
-<div class="other" style="margin-top:6px">
-  <button class="btn" id="cvFind" type="button">Find keywords</button>
-  <button class="btn" id="cvClear" type="button" style="background:var(--muted)">Clear</button>
+<div class="row">
+  <label><input type="checkbox" id="fresh" checked> Posted today only</label>
+  <label class="upload">
+    Upload CV (.txt, .pdf, .docx)
+    <input type="file" id="cvFile" accept=".txt,.pdf,.docx">
+  </label>
 </div>
-<div id="cvResults" class="chips"></div>
 
-<h2>Top job boards</h2>
+<details>
+  <summary>Paste CV text instead</summary>
+  <textarea id="cvText" rows="4" aria-label="CV text" placeholder="Paste CV text here"></textarea>
+  <div class="row"><button class="btn ghost" id="cvUse" type="button">Use this text</button></div>
+</details>
+
+<p class="status" id="status"></p>
+
+<h2 id="boardsTitle" hidden>Job boards</h2>
 <div id="boards"></div>
 
-<h2>All other sites</h2>
-<div class="other">
-  <select id="otherSelect" aria-label="All other sites">
+<h2 id="liveTitle" hidden>Live remote listings</h2>
+<div id="liveJobs"></div>
+
+<h2>More sites</h2>
+<div class="more">
+  <select id="otherSelect" aria-label="More sites">
     <option value="">Choose a site...</option>
   </select>
-  <button class="btn" id="otherGo" type="button">Open</button>
+  <button class="btn ghost" id="otherGo" type="button">Open</button>
 </div>
-<p class="note">Facebook groups and some Philippine startups aren't listed here, since they have no direct link. Search for them on Facebook.</p>
 
 <footer>
-  Never pay a fee to apply, for training, or for equipment. Confirm a job is still listed before you apply.
+  Your CV is read in your browser only and is not uploaded or saved. Never pay a fee to apply.
 </footer>
 
 </main>
 
 <script>
-// Top 3 boards, shown as cards.
+// Top boards, shown as results.
 const topBoards = [
-  {
-    name: "OnlineJobs.ph",
-    note: "Remote roles, Philippines-focused. Most used for VA work.",
-    build: (q) => `https://www.onlinejobs.ph/jobseekers/jobsearch?jobkeyword=${encodeURIComponent(q)}`
-  },
-  {
-    name: "Indeed (Philippines)",
-    note: "Last 24 hours when ticked",
-    build: (q, fresh) => `https://ph.indeed.com/jobs?q=${encodeURIComponent(q)}` + (fresh ? "&fromage=1" : "")
-  },
-  {
-    name: "Upwork",
-    note: "Freelance clients. Check fees before you bid.",
-    build: (q) => `https://www.upwork.com/nx/search/jobs/?q=${encodeURIComponent(q)}`
-  }
+  { name: "OnlineJobs.ph", note: "Remote roles, Philippines-focused. Most used for VA work.",
+    build: q => `https://www.onlinejobs.ph/jobseekers/jobsearch?jobkeyword=${encodeURIComponent(q)}` },
+  { name: "Indeed Philippines", note: "Last 24 hours when ticked",
+    build: (q, fresh) => `https://ph.indeed.com/jobs?q=${encodeURIComponent(q)}` + (fresh ? "&fromage=1" : "") },
+  { name: "Upwork", note: "Freelance clients. Check fees before you bid.",
+    build: q => `https://www.upwork.com/nx/search/jobs/?q=${encodeURIComponent(q)}` }
 ];
 
-// Dropdown, grouped. A site has build(q, fresh) for a search link, or url for a home page.
+// Dropdown, grouped. build(q, fresh) = search link; url = home page.
 const otherGroups = [
-  {
-    label: "Philippine job boards",
-    sites: [
-      {
-        name: "JobStreet",
-        build: (q, fresh) => {
-          const slug = q.trim().replace(/\s+/g, "-");
-          return `https://ph.jobstreet.com/${slug}-jobs/in-Philippines/remote?keywords=${encodeURIComponent(q)}&worktype=242%2C243` + (fresh ? "&daterange=1" : "");
-        }
-      },
-      { name: "Kalibrr", build: (q) => `https://www.kalibrr.com/home/te/${q.trim().replace(/\s+/g, "-")}/l/Manila/1` },
-      { name: "Galasya (early stage)", url: "https://galasya.com" },
-      { name: "WheretoFindVA (early stage)", url: "https://wheretofindva.com" },
-      { name: "Bestjobs.ph", url: "https://www.bestjobs.ph" },
-      { name: "Remotejobify (remote, hiring in PH)", url: "https://www.remotejobify.com" },
-      { name: "FindRemote.ph", url: "https://findremote.ph" }
-    ]
-  },
-  {
-    label: "Remote and global job boards",
-    sites: [
-      { name: "LinkedIn Jobs", build: (q, fresh) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q + " remote")}` + (fresh ? "&f_TPR=r86400" : "") },
-      { name: "RemoteOK", build: (q) => `https://remoteok.com/remote-${q.trim().replace(/\s+/g, "-")}-jobs` },
-      { name: "WeWorkRemotely", url: "https://weworkremotely.com" },
-      { name: "FlexJobs", url: "https://www.flexjobs.com" },
-      { name: "Remote.co", url: "https://remote.co" },
-      { name: "Working Nomads", url: "https://www.workingnomads.com/jobs" },
-      { name: "Hiring Cafe", url: "https://hiring.cafe" },
-      { name: "PowerToFly", url: "https://powertofly.com/jobs/?location=Remote" },
-      { name: "Wellfound", url: "https://wellfound.com/remote" },
-      { name: "Nodesk", url: "https://nodesk.co/remote-jobs/" },
-      { name: "Citizen Remote", url: "https://citizenremote.com/digital-nomad-jobs/" },
-      { name: "Job Board Search", url: "https://jobboardsearch.com" },
-      { name: "Inten.app", url: "https://inten.app" },
-      { name: "YouTube Jobs", url: "https://ytjobs.co" },
-      { name: "Glassdoor", url: "https://www.glassdoor.com" }
-    ]
-  },
-  {
-    label: "Freelance and gig platforms",
-    sites: [
-      { name: "Fiverr", url: "https://www.fiverr.com" },
-      { name: "BEwriters", url: "https://bewriters.net" },
-      { name: "Studypool (tutoring and study help)", url: "https://www.studypool.com" },
-      { name: "Course Hero (tutoring)", url: "https://www.coursehero.com" }
-    ]
-  },
-  {
-    label: "Data, transcription, and project work",
-    sites: [
-      { name: "Hubstaff Talent (login required)", url: "https://talent.hubstaff.com" },
-      { name: "Appen (qualification test required)", url: "https://appen.com/careers" },
-      { name: "GoTranscript (transcription, paid per job)", url: "https://gotranscript.com" },
-      { name: "Innodata (data labelling)", url: "https://innodata.com/careers" }
-    ]
-  },
-  {
-    label: "Reddit (check each sub's rules before posting)",
-    sites: [
-      { name: "r/phjobs", url: "https://www.reddit.com/r/phjobs" },
-      { name: "r/phclassifieds", url: "https://www.reddit.com/r/phclassifieds" },
-      { name: "r/workonline", url: "https://www.reddit.com/r/workonline" },
-      { name: "r/forhire", url: "https://www.reddit.com/r/forhire" },
-      { name: "r/freelance_forhire", url: "https://www.reddit.com/r/freelance_forhire" },
-      { name: "r/slavelabour", url: "https://www.reddit.com/r/slavelabour" },
-      { name: "r/hireawriter", url: "https://www.reddit.com/r/hireawriter" },
-      { name: "r/DesignJobs", url: "https://www.reddit.com/r/DesignJobs" },
-      { name: "r/gameDevClassifieds", url: "https://www.reddit.com/r/gameDevClassifieds" }
-    ]
-  }
+  { label: "Philippine job boards", sites: [
+    { name: "JobStreet", build: (q, fresh) => `https://ph.jobstreet.com/${q.trim().replace(/\s+/g, "-")}-jobs/in-Philippines/remote?keywords=${encodeURIComponent(q)}&worktype=242%2C243` + (fresh ? "&daterange=1" : "") },
+    { name: "Kalibrr", build: q => `https://www.kalibrr.com/home/te/${q.trim().replace(/\s+/g, "-")}/l/Manila/1` },
+    { name: "Galasya (early stage)", url: "https://galasya.com" },
+    { name: "WheretoFindVA (early stage)", url: "https://wheretofindva.com" },
+    { name: "Bestjobs.ph", url: "https://www.bestjobs.ph" },
+    { name: "Remotejobify (remote, hiring in PH)", url: "https://www.remotejobify.com" },
+    { name: "FindRemote.ph", url: "https://findremote.ph" }
+  ]},
+  { label: "Remote and global job boards", sites: [
+    { name: "LinkedIn Jobs", build: (q, fresh) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q + " remote")}` + (fresh ? "&f_TPR=r86400" : "") },
+    { name: "RemoteOK", build: q => `https://remoteok.com/remote-${q.trim().replace(/\s+/g, "-")}-jobs` },
+    { name: "WeWorkRemotely", url: "https://weworkremotely.com" },
+    { name: "FlexJobs", url: "https://www.flexjobs.com" },
+    { name: "Remote.co", url: "https://remote.co" },
+    { name: "Working Nomads", url: "https://www.workingnomads.com/jobs" },
+    { name: "Hiring Cafe", url: "https://hiring.cafe" },
+    { name: "PowerToFly", url: "https://powertofly.com/jobs/?location=Remote" },
+    { name: "Wellfound", url: "https://wellfound.com/remote" },
+    { name: "Nodesk", url: "https://nodesk.co/remote-jobs/" },
+    { name: "Citizen Remote", url: "https://citizenremote.com/digital-nomad-jobs/" },
+    { name: "Job Board Search", url: "https://jobboardsearch.com" },
+    { name: "Inten.app", url: "https://inten.app" },
+    { name: "YouTube Jobs", url: "https://ytjobs.co" },
+    { name: "Glassdoor", url: "https://www.glassdoor.com" }
+  ]},
+  { label: "Freelance and gig platforms", sites: [
+    { name: "Fiverr", url: "https://www.fiverr.com" },
+    { name: "BEwriters", url: "https://bewriters.net" },
+    { name: "Studypool (tutoring and study help)", url: "https://www.studypool.com" },
+    { name: "Course Hero (tutoring)", url: "https://www.coursehero.com" }
+  ]},
+  { label: "Data, transcription, and project work", sites: [
+    { name: "Hubstaff Talent (login required)", url: "https://talent.hubstaff.com" },
+    { name: "Appen (qualification test required)", url: "https://appen.com/careers" },
+    { name: "GoTranscript (transcription, paid per job)", url: "https://gotranscript.com" },
+    { name: "Innodata (data labelling)", url: "https://innodata.com/careers" }
+  ]},
+  { label: "Reddit (check each sub's rules before posting)", sites: [
+    { name: "r/PHJobs", url: "https://www.reddit.com/r/PHJobs" },
+    { name: "r/phclassifieds", url: "https://www.reddit.com/r/phclassifieds" },
+    { name: "r/workonline", url: "https://www.reddit.com/r/workonline" },
+    { name: "r/forhire", url: "https://www.reddit.com/r/forhire" },
+    { name: "r/freelance_forhire", url: "https://www.reddit.com/r/freelance_forhire" },
+    { name: "r/slavelabour", url: "https://www.reddit.com/r/slavelabour" },
+    { name: "r/HireaWriter", url: "https://www.reddit.com/r/HireaWriter" },
+    { name: "r/DesignJobs", url: "https://www.reddit.com/r/DesignJobs" },
+    { name: "r/gameDevClassifieds", url: "https://www.reddit.com/r/gameDevClassifieds" }
+  ]}
 ];
-
-// Flatten the groups so each option has a simple index.
 const otherSites = otherGroups.flatMap(g => g.sites);
 
-const roleInput = document.getElementById("role");
-const freshBox = document.getElementById("fresh");
-const boardsDiv = document.getElementById("boards");
-const chipsDiv = document.getElementById("chips");
-const otherSelect = document.getElementById("otherSelect");
-const otherGo = document.getElementById("otherGo");
+// Live listings come from the Worker proxy (see worker.js). Set your Worker URL after deploying.
+const WORKER_URL = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev";
 
-// Build the grouped dropdown once.
-let idx = 0;
-otherSelect.insertAdjacentHTML("beforeend", otherGroups.map(g => `
-  <optgroup label="${g.label}">
-    ${g.sites.map(s => `<option value="${idx++}">${s.name}</option>`).join("")}
-  </optgroup>`).join(""));
-
-// Quick-pick buttons
-const quick = ["virtual assistant", "data entry", "admin assistant", "executive assistant"];
-chipsDiv.innerHTML = quick.map(t => `<button type="button" data-role="${t}">${t}</button>`).join("");
-chipsDiv.addEventListener("click", e => {
-  if (e.target.dataset.role) {
-    roleInput.value = e.target.dataset.role;
-    renderAll();
-  }
-});
-
-function currentRole() {
-  return roleInput.value.trim() || "virtual assistant";
-}
-
-function renderBoards() {
-  const q = currentRole();
-  const fresh = freshBox.checked;
-  boardsDiv.innerHTML = topBoards.map(b => `
-    <div class="board">
-      <div><strong>${b.name}</strong><small>${b.note}</small></div>
-      <a class="btn" href="${b.build(q, fresh)}" target="_blank" rel="noopener noreferrer">Search</a>
-    </div>`).join("");
-}
-
-otherGo.addEventListener("click", () => {
-  const site = otherSites[otherSelect.value];
-  if (!site) return;
-  const url = site.build ? site.build(currentRole(), freshBox.checked) : site.url;
-  window.open(url, "_blank", "noopener,noreferrer");
-});
-
-// CV keyword helper: runs only in this browser tab. Text is not sent or stored.
-const cvText = document.getElementById("cvText");
-const cvResults = document.getElementById("cvResults");
-
+// Keywords used to pick a search term from a CV. Runs only in this browser.
 const cvTerms = {
   roles: ["virtual assistant", "data entry", "administrative assistant", "admin assistant",
     "executive assistant", "customer support", "customer service", "legal clerk",
@@ -252,43 +187,139 @@ const cvTerms = {
     "data labelling", "annotation", "video editing", "graphic design"]
 };
 
-function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+const $ = id => document.getElementById(id);
+const roleInput = $("role"), freshBox = $("fresh"), statusEl = $("status");
 
-function findTerms(text, list) {
-  const lower = text.toLowerCase();
-  return list.filter(t => new RegExp(`(^|[^a-z])${escapeRe(t)}([^a-z]|$)`).test(lower));
+// Build the dropdown once.
+let idx = 0;
+$("otherSelect").insertAdjacentHTML("beforeend", otherGroups.map(g => `
+  <optgroup label="${g.label}">
+    ${g.sites.map(s => `<option value="${idx++}">${s.name}</option>`).join("")}
+  </optgroup>`).join(""));
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
-document.getElementById("cvFind").addEventListener("click", () => {
-  const text = cvText.value;
-  const roles = findTerms(text, cvTerms.roles);
-  const skills = findTerms(text, cvTerms.skills);
-  if (!roles.length && !skills.length) {
-    cvResults.innerHTML = `<span class="note">No matches found. Try adding your job titles and tools.</span>`;
+function currentRole() { return roleInput.value.trim() || "virtual assistant"; }
+
+function showBoards(q) {
+  const fresh = freshBox.checked;
+  $("boardsTitle").hidden = false;
+  $("boards").innerHTML = topBoards.map(b => `
+    <div class="result">
+      <a href="${b.build(q, fresh)}" target="_blank" rel="noopener noreferrer">${esc(b.name)}</a>
+      <small>${esc(b.note)}</small>
+    </div>`).join("");
+}
+
+async function showLive(q) {
+  const box = $("liveJobs");
+  $("liveTitle").hidden = false;
+  if (WORKER_URL.includes("YOUR-WORKER")) {
+    box.innerHTML = `<p class="status">Live listings aren't connected yet.</p>`;
     return;
   }
-  const chip = (t, kind) => `<button type="button" data-role="${t}" title="Set as search">${kind}: ${t}</button>`;
-  cvResults.innerHTML = roles.map(t => chip(t, "role")).join("") + skills.map(t => chip(t, "skill")).join("");
-  cvResults.insertAdjacentHTML("beforeend", `<span class="note" style="width:100%">Tap a keyword to use it as your search.</span>`);
+  box.innerHTML = `<p class="status">Loading live listings...</p>`;
+  try {
+    const res = await fetch(`${WORKER_URL}?q=${encodeURIComponent(q)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { jobs } = await res.json();
+    if (!jobs.length) {
+      box.innerHTML = `<p class="status">No live remote listings for "${esc(q)}". Try another title.</p>`;
+      return;
+    }
+    box.innerHTML = jobs.map(j => `
+      <div class="result">
+        ${j.link && j.link.startsWith("https://")
+          ? `<a href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">${esc(j.title)}</a>`
+          : `<strong>${esc(j.title)}</strong>`}
+        <small>${esc(j.company)}</small>
+      </div>`).join("") + `<p class="status">Listings by Himalayas. Check the job is still open before you apply.</p>`;
+  } catch (err) {
+    box.innerHTML = `<p class="status">Couldn't load live listings right now. Use the job board links above.</p>`;
+  }
+}
+
+function runSearch(q) {
+  statusEl.textContent = `Searching for "${q}"`;
+  showBoards(q);
+  showLive(q);
+}
+
+$("searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  runSearch(currentRole());
+});
+freshBox.addEventListener("change", () => { if (roleInput.value.trim()) showBoards(currentRole()); });
+
+$("otherGo").addEventListener("click", () => {
+  const site = otherSites[$("otherSelect").value];
+  if (!site) return;
+  const url = site.build ? site.build(currentRole(), freshBox.checked) : site.url;
+  window.open(url, "_blank", "noopener,noreferrer");
 });
 
-cvResults.addEventListener("click", e => {
-  if (e.target.dataset.role) {
-    roleInput.value = e.target.dataset.role;
-    renderAll();
+// Read uploaded files in the browser. Nothing is sent to a server.
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+async function readFileText(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".pdf")) {
+    if (!window.pdfjsLib) throw new Error("PDF reader did not load. Check your connection.");
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    let out = "";
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      out += content.items.map(i => i.str).join(" ") + "\n";
+    }
+    return out;
+  }
+  if (name.endsWith(".docx")) {
+    if (!window.mammoth) throw new Error("Word reader did not load. Check your connection.");
+    const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+    return result.value;
+  }
+  return await file.text();
+}
+
+function bestKeyword(text) {
+  const lower = text.toLowerCase();
+  const find = list => list.find(t => new RegExp(`(^|[^a-z])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`).test(lower));
+  return find(cvTerms.roles) || find(cvTerms.skills) || null;
+}
+
+function useCvText(text) {
+  const best = bestKeyword(text);
+  if (!best) {
+    statusEl.textContent = "No matching job titles or skills found. Type a title instead.";
+    return;
+  }
+  roleInput.value = best;
+  runSearch(best);
+}
+
+$("cvFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  statusEl.textContent = "Reading file...";
+  try {
+    const text = await readFileText(file);
+    if (!text.trim()) { statusEl.textContent = "No text found in this file. Try pasting the text instead."; return; }
+    useCvText(text);
+  } catch (err) {
+    statusEl.textContent = err.message || "Could not read this file.";
   }
 });
 
-document.getElementById("cvClear").addEventListener("click", () => {
-  cvText.value = "";
-  cvResults.innerHTML = "";
+$("cvUse").addEventListener("click", () => {
+  const text = $("cvText").value;
+  if (!text.trim()) { statusEl.textContent = "Paste some text first."; return; }
+  useCvText(text);
 });
-
-function renderAll() { renderBoards(); }
-
-roleInput.addEventListener("input", renderAll);
-freshBox.addEventListener("change", renderAll);
-renderAll();
 </script>
 </body>
 </html>
